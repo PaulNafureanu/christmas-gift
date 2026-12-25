@@ -32,5 +32,6 @@ Reverse-proxy HTTPS traffic from your subdomain to the Node process, or use stat
 
 - Supports mobile and desktop. No autoplay: audio starts only after the visitor interacts with the instrument.
 - All chords are standard beginner open voicings. The fret diagrams show finger positions and muted/open strings.
-- The bonus is unlocked after strumming three different chords.
+- Tap or click individual strings, drag across them, or use the strum buttons. With focus inside the guitar, keys 1–6 pluck individual strings.
+- The bonus unlocks after strumming three different chords. The guitar and bonus reset when the gift is reopened.
 - Reduced-motion preference is respected.
