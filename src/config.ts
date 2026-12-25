@@ -4,12 +4,12 @@ export const gift = {
   date: "25 decembrie",
   greeting: "Craciun fericit, Andreea!",
   intro:
-    "Zilele astea mi-am amintit de cateva lucruri despre care am vorbit mai demult si mi-a venit ideea sa-ti pregatesc o mica surpriza de Craciun.",
+    "Zilele astea mi-am amintit de pasiunea ta pentru muzica si mi-a venit ideea sa-ti pregatesc ceva mic de Craciun.",
 
   thought:
-    "Si cum mi-ai zis ca n-ai mai apucat sa canti la chitara in ultima vreme, m-am gandit sa-ti fac una digitala. :)",
+    "M-am gandit ca, pana ajunge chitara ta la Bucuresti, ar fi dragut sa ai una pe care o poti lua cu tine oriunde. :)",
 
-  wish: "Iti doresc sarbatori frumoase, multe zambete si un an plin de lucruri care sa te bucure.",
+  wish: "Sper ca mica mea surpriza sa-ti aduca un zambet si sa-ti aminteasca de cateva lucruri care te bucura.",
   memory: {
     title: "Achilles Come Down",
     artist: "Gang of Youths",
@@ -17,10 +17,10 @@ export const gift = {
     url: "https://open.spotify.com/track/22TntnVO3lQNDR5nsvxGRs",
   },
 
-  extra: "Pana iti iei chitara cu tine la Bucuresti, ai una mica aici. :)",
+  extra: "O chitara de buzunar. Nu ocupa loc in bagaj si nici nu trebuie acordata. Promit. :)",
 
   surprise:
-    "N-am uitat nici de Violetta si de cum te-a inspirat sa inveti sa canti la chitara. Sper sa gasesti din nou timp pentru pasiunea asta. :)",
+    "Si da, mi-am amintit si de Violetta. Sper sa nu pierzi niciodata bucuria de a descoperi si de a invata lucruri care iti plac. 🤍",
   // intro:
   //   'Zilele astea mi-am amintit de melodia pe care mi-ai trimis-o acum vreun an. Si de Violetta, de unde ti-a venit cheful sa inveti sa canti la chitara.',
   // thought:

@@ -1,4 +1,4 @@
-import { gift } from './config';
+import { gift } from "./config";
 
 export default function MemoryCard() {
   const { title, artist, note, url } = gift.memory;
@@ -18,12 +18,7 @@ export default function MemoryCard() {
       </summary>
       <div className="memory-message">
         <p>{note}</p>
-        <a
-          href={url}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Deschide pe Spotify (fila noua)"
-        >
+        <a href={url} target="_blank" rel="noopener noreferrer" aria-label="Deschide pe Spotify (fila noua)">
           Deschide pe Spotify <span aria-hidden="true">↗</span>
         </a>
       </div>
