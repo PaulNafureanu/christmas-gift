@@ -322,14 +322,14 @@ export default function Guitar() {
           </p>
         </div>
       </div>
-      <div className="bonus">
+      <div className={surprise ? 'bonus bonus-revealed' : 'bonus'}>
         <div className="bonus-icon" aria-hidden="true">
           ✦
         </div>
         <div className="bonus-text">
           <strong tabIndex={surprise ? -1 : undefined} ref={bonusHeading}>
             {surprise
-              ? 'Un ultim gand'
+              ? 'Din caietul cu acorduri'
               : unlocked
                 ? 'Surpriza ta e gata'
                 : 'Mai e o mica surpriza...'}

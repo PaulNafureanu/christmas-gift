@@ -1,5 +1,6 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useLayoutEffect, useRef } from 'react';
 import Guitar from './Guitar';
+import MemoryCard from './MemoryCard';
 import { gift } from './config';
 
 const snow = Array.from({ length: 34 }, (_, i) => ({
@@ -40,17 +41,30 @@ function Snow() {
     </div>
   );
 }
+function PaperGreeting() {
+  return (
+    <>
+      <span>Craciun</span>
+      <em>fericit!</em>
+      <span className="mini-line" />
+    </>
+  );
+}
+
 function Envelope({
   opening,
   onOpen,
+  onExtracted,
 }: {
   opening: boolean;
   onOpen: () => void;
+  onExtracted: (origin: DOMRect) => void;
 }) {
   return (
     <button
       className={'envelope-button ' + (opening ? 'opening' : '')}
       onClick={onOpen}
+      type="button"
       aria-label={gift.recipient + ' · Deschide plicul'}
       disabled={opening}
     >
@@ -61,21 +75,29 @@ function Envelope({
         <Spark className="spark-three" />
       </span>
       <span className="envelope-body" aria-hidden="true">
-        <span className="letter-preview">
-          <span>Craciun</span>
-          <em>fericit!</em>
-          <span className="mini-line" />
+        <span
+          className="paper-greeting letter-preview"
+          onAnimationEnd={(event) => {
+            if (event.animationName === 'extract-letter') {
+              onExtracted(event.currentTarget.getBoundingClientRect());
+            }
+          }}
+        >
+          <PaperGreeting />
         </span>
         <span className="fold-left" />
         <span className="fold-right" />
         <span className="fold-bottom" />
         <span className="flap" />
-        <span className="wax">
+        <span className="wax wax-left">
           <span>♪</span>
         </span>
-      </span>
-      <span className="ribbon-tag" aria-hidden="true">
-        {gift.recipient} <span>✦</span>
+        <span className="wax wax-right">
+          <span>♪</span>
+        </span>
+        <span className="ribbon-tag">
+          {gift.recipient} <span>✦</span>
+        </span>
       </span>
       <span className="open-hint">Deschide plicul</span>
       <span className="burst" aria-hidden="true">
@@ -100,26 +122,75 @@ function App() {
   const trigger = useRef<HTMLButtonElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const replay = useRef(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
-  useEffect(() => {
-    if (stage === 'open') {
-      heading.current?.focus({ preventScroll: true });
-      window.scrollTo(0, 0);
-    } else if (stage === 'closed' && replay.current) {
-      trigger.current?.focus();
+  const letter = useRef<HTMLElement>(null);
+  const handoff = useRef<HTMLDivElement>(null);
+  const contents = useRef<HTMLDivElement>(null);
+  const origin = useRef<DOMRect | null>(null);
+
+  useLayoutEffect(() => {
+    if (stage === 'closed' && replay.current) {
+      trigger.current?.focus({ preventScroll: true });
       replay.current = false;
     }
+    if (stage !== 'open') return;
+
+    window.scrollTo(0, 0);
+    heading.current?.focus({ preventScroll: true });
+    const from = origin.current;
+    const paper = letter.current;
+    if (
+      !from ||
+      !paper ||
+      !paper.animate ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
+      return;
+
+    // Keep the extracted paper in the same viewport position as the full letter mounts.
+    const to = paper.getBoundingClientRect();
+    const motion = paper.animate(
+      [
+        {
+          transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})`,
+        },
+        { transform: 'none' },
+      ],
+      { duration: 620, easing: 'cubic-bezier(.22,.74,.28,1)' },
+    );
+    const cover = handoff.current?.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: 250,
+      fill: 'backwards',
+    });
+    const message = contents.current?.animate(
+      [{ opacity: 0 }, { opacity: 1 }],
+      {
+        delay: 210,
+        duration: 350,
+        fill: 'backwards',
+      },
+    );
+
+    return () => {
+      motion.cancel();
+      cover?.cancel();
+      message?.cancel();
+    };
   }, [stage]);
+
   function open() {
     if (stage !== 'closed') return;
-    setStage('opening');
+    origin.current = null;
     const reduce = window.matchMedia(
       '(prefers-reduced-motion: reduce)',
     ).matches;
-    if (reduce) setStage('open');
-    else timer.current = setTimeout(() => setStage('open'), 1050);
+    setStage(reduce ? 'open' : 'opening');
   }
+
+  function reveal(from: DOMRect) {
+    origin.current = from;
+    setStage('open');
+  }
+
   function close() {
     replay.current = true;
     setStage('closed');
@@ -158,35 +229,52 @@ function App() {
                 <Spark />
               </button>
             </div>
-            <Envelope opening={stage === 'opening'} onOpen={open} />
+            <Envelope
+              opening={stage === 'opening'}
+              onOpen={open}
+              onExtracted={reveal}
+            />
           </section>
         ) : (
           <div className="reveal">
-            <article className="letter">
-              <div className="letter-border" aria-hidden="true" />
-              <div className="letter-top">
-                <span className="eyebrow">{gift.recipient}</span>
-                <Spark />
+            <article className="letter" ref={letter}>
+              <div className="letter-contents" ref={contents}>
+                <div className="letter-border" aria-hidden="true" />
+                <div className="letter-top">
+                  <span className="eyebrow">{gift.recipient}</span>
+                  <Spark />
+                </div>
+                <h1 tabIndex={-1} ref={heading}>
+                  {gift.greeting}
+                </h1>
+                <div className="letter-message">
+                  <p>{gift.intro}</p>
+                  <p>{gift.thought}</p>
+                  <p>{gift.wish}</p>
+                </div>
+                <div className="signature">
+                  <span>Cu drag,</span>
+                  <strong>{gift.sender}</strong>
+                </div>
+                <div className="letter-corner" aria-hidden="true">
+                  ♪
+                </div>
               </div>
-              <h1 tabIndex={-1} ref={heading}>
-                {gift.greeting}
-              </h1>
-              <div className="letter-message">
-                <p>{gift.intro}</p>
-                <p>{gift.wish}</p>
-              </div>
-              <div className="signature">
-                <span>Cu drag,</span>
-                <strong>{gift.sender}</strong>
-              </div>
-              <div className="letter-corner" aria-hidden="true">
-                ♪
+              <div
+                className="paper-greeting letter-handoff"
+                aria-hidden="true"
+                ref={handoff}
+              >
+                <PaperGreeting />
               </div>
             </article>
-            <Guitar />
-            <button className="reset" onClick={close}>
-              Deschide cadoul din nou
-            </button>
+            <div className="after-letter">
+              <MemoryCard />
+              <Guitar />
+              <button className="reset" onClick={close}>
+                Deschide cadoul din nou
+              </button>
+            </div>
           </div>
         )}
       </div>
